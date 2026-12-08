@@ -44,3 +44,7 @@ data/*
 output/*
 figures/**/*.txt
 py/__pycache__/*
+
+# Builds
+Debug/
+Release/
