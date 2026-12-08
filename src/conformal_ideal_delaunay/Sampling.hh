@@ -99,7 +99,7 @@ get_pt_mat(camera_info cam,
       double x = vp(2) / (double)W * (j + 0.5);
       double y = vp(3) / (double)H * (H - i - 0.5);
 #ifdef USE_EMBREE
-      if (igl::embree::unproject_onto_mesh(Eigen::Vector2f(x, y), F_all, view, proj, vp, ei, fid, bc))
+      if (igl::embree::unproject_onto_mesh(Eigen::Vector2f(x, y), view, proj, vp, ei, fid, bc))
 #else
       if (igl::unproject_onto_mesh(Eigen::Vector2f(x, y), view, proj, vp, V_all, F_all, fid, bc))
 #endif
