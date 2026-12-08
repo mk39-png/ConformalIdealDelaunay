@@ -70,7 +70,6 @@ if (RENDER_TEXTURE)
   endif()
 endif()
 
-find_package(Boost REQUIRED)
 target_include_directories(conformal_cpp 
   PUBLIC
     ${MPFR_INCLUDE_DIR}
@@ -80,8 +79,6 @@ target_link_libraries(conformal_cpp
   PUBLIC 
     igl::core 
     spdlog::spdlog
-    # igl_copyleft::cgal 
-    Boost::boost
     ${MPFR_LIBRARIES} ${GMP_LIBRARIES}
 )
 
@@ -96,7 +93,6 @@ target_link_libraries(conformal_py
     igl::core 
     pybind11::module
     spdlog::spdlog 
-    Boost::boost
     ${MPFR_LIBRARIES} ${GMP_LIBRARIES}
 )
 set_target_properties(conformal_py 
