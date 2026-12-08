@@ -37,6 +37,7 @@ add_compile_definitions(_USE_MATH_DEFINES)
 # load MPFR through cgal
 if (USE_MPFR)
   add_compile_definitions(WITH_MPFR)
+  add_compile_definitions(MPFR_USE_NO_MACRO)
   find_package(MPFR REQUIRED)
   include_directories(${MPFR_INCLUDE_DIR})
   include_directories(${GMP_INCLUDE_DIR})
