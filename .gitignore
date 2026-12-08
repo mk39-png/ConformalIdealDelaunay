@@ -48,3 +48,6 @@ py/__pycache__/*
 # Builds
 Debug/
 Release/
+
+# Environments
+.venv/
