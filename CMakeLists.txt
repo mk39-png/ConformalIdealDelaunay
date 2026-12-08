@@ -1,31 +1,29 @@
 cmake_minimum_required(VERSION 3.16)
 project(ConformalIdealDelaunay)
-
 list(PREPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 set(DIR_EXT "${CMAKE_CURRENT_SOURCE_DIR}/ext")
 
-include_directories("${CMAKE_CURRENT_SOURCE_DIR}/src/util")
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/src/util" ${GMP_INC} ${MPFR_INC})
 
-# enable CGAL if MPFR is needed
-option(LIBIGL_WITH_CGAL                "Use CGAL"           ON)
+# enable if MPFR is needed (which is appears to be needed based on paper results)
+option(USE_MPFR        "Enable greater accuracy in results" ON)
+# texture rendering plot
 option(RENDER_TEXTURE                  "Render results"     ON)
 # enable embree for speeding up texture rendering
-option(LIBIGL_WITH_EMBREE              "Use EMBREE"         ON)
+option(LIBIGL_EMBREE                   "Use EMBREE"         ON)
 
 if (RENDER_TEXTURE)
 
-  option(LIBIGL_WITH_OPENGL            "Use OpenGL"         ON)
-  option(LIBIGL_WITH_OPENGL_GLFW       "Use GLFW"           ON)
+  option(LIBIGL_OPENGL                 "Use OpenGL"         ON)
+  option(LIBIGL_GLFW                   "Use GLFW"           ON)
 
   add_library(plot src/util/plot.cpp)
-  target_link_libraries(plot PUBLIC igl::core igl::opengl_glfw)
+  target_link_libraries(plot PUBLIC igl::core igl::glfw)
 
 endif() 
 
-set(LIBIGL_INCLUDE_DIR ${DIR_EXT}/libigl/include)
-find_package(LIBIGL REQUIRED QUIET)
-
 add_compile_definitions(PYBIND)
+add_subdirectory(${DIR_EXT}/libigl)
 add_subdirectory(${DIR_EXT}/pybind11)
 add_subdirectory(${DIR_EXT}/spdlog)
 
@@ -37,11 +35,13 @@ target_link_libraries(CSM_bin PUBLIC igl::core)
 add_compile_definitions(_USE_MATH_DEFINES)
 
 # load MPFR through cgal
-if (LIBIGL_WITH_CGAL)
+if (USE_MPFR)
   add_compile_definitions(WITH_MPFR)
+  find_package(MPFR REQUIRED)
   include_directories(${MPFR_INCLUDE_DIR})
   include_directories(${GMP_INCLUDE_DIR})
   link_directories(${MPFR_LIBRARIES_DIR})
+  link_directories(${GMP_LIBRARIES_DIR})
 endif()
 
 # only wrap cpp impl - could be used directly w/o pybind
@@ -61,7 +61,7 @@ add_library(conformal_py MODULE
 
 if (RENDER_TEXTURE)
   add_compile_definitions(RENDER_TEXTURE)
-  if (LIBIGL_WITH_EMBREE)
+  if (LIBIGL_EMBREE)
     add_compile_definitions(USE_EMBREE)
     target_link_libraries(conformal_py PRIVATE igl::embree plot)
   else()
@@ -69,10 +69,45 @@ if (RENDER_TEXTURE)
   endif()
 endif()
 
-target_link_libraries(conformal_cpp PUBLIC igl::core spdlog::spdlog ${MPFR_LIBRARIES})
-target_link_libraries(conformal_py PUBLIC igl::core pybind11::module spdlog::spdlog ${MPFR_LIBRARIES})
-set_target_properties(conformal_py PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/py)
-set_target_properties(conformal_py PROPERTIES PREFIX "${PYTHON_MODULE_PREFIX}")
+find_package(Boost REQUIRED)
+target_include_directories(conformal_cpp 
+  PUBLIC
+    ${MPFR_INCLUDE_DIR}
+    ${GMP_INCLUDE_DIR}
+)
+target_link_libraries(conformal_cpp 
+  PUBLIC 
+    igl::core 
+    spdlog::spdlog
+    # igl_copyleft::cgal 
+    Boost::boost
+    ${MPFR_LIBRARIES} ${GMP_LIBRARIES}
+)
+
+
+target_include_directories(conformal_py 
+  PUBLIC
+    ${MPFR_INCLUDE_DIR}
+    ${GMP_INCLUDE_DIR}
+)
+target_link_libraries(conformal_py 
+  PUBLIC 
+    igl::core 
+    pybind11::module
+    spdlog::spdlog 
+    Boost::boost
+    ${MPFR_LIBRARIES} ${GMP_LIBRARIES}
+)
+set_target_properties(conformal_py 
+  PROPERTIES 
+  LIBRARY_OUTPUT_DIRECTORY 
+    ${PROJECT_SOURCE_DIR}/py
+)
+set_target_properties(conformal_py 
+  PROPERTIES 
+  PREFIX 
+    "${PYTHON_MODULE_PREFIX}"
+)
 
 if (MSVC)
   set_target_properties(conformal_py PROPERTIES SUFFIX ".pyd")
