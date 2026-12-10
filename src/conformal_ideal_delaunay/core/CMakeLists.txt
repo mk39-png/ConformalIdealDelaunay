@@ -21,16 +21,14 @@ set_target_properties(ConformalCoreCppLib
 target_include_directories(ConformalCoreCppLib 
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ${MPFR_INCLUDE_DIR}
-        ${GMP_INCLUDE_DIR}
 )
 target_link_libraries(ConformalCoreCppLib 
     PUBLIC
         igl::core 
         spdlog::spdlog
-        ${MPFR_LIBRARIES} 
-        ${GMP_LIBRARIES}
-        ConformalUtilLib
+        # NOTE: util needs to be inherited by the interface so that exec scripts can have access
+        # to mpreal.h
+        ConformalUtilLib 
 )
 
 
@@ -45,21 +43,18 @@ add_library(ConformalCorePyLib
         ConformalPybind.cpp
 )
 
+# TODO: adjust public vs. private library inheritance
 target_include_directories(ConformalCorePyLib 
-    PRIVATE
+    PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ${MPFR_INCLUDE_DIR}
-        ${GMP_INCLUDE_DIR}
 )
 
 target_link_libraries(ConformalCorePyLib
-    PRIVATE 
+    PUBLIC 
         igl::core 
         igl::glfw
         pybind11::module
         spdlog::spdlog 
-        ${MPFR_LIBRARIES} 
-        ${GMP_LIBRARIES}
         ConformalInterfaceLib
 )
 

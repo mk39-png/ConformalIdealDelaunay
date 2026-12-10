@@ -41,18 +41,15 @@ find_package(MPFR REQUIRED)
 # 
 # Building main library
 # 
-
+add_subdirectory(src/conformal_ideal_delaunay/util)
 add_subdirectory(src/conformal_ideal_delaunay/core)
 add_subdirectory(src/conformal_ideal_delaunay/interface)
-add_subdirectory(src/conformal_ideal_delaunay/util)
-
-add_library(ConformalBaseLib INTERFACE)
-target_link_libraries(ConformalBaseLib INTERFACE
-  ConformalCoreCppLib
-  ConformalCorePyLib
-  ConformalInterfaceLib
-)
 
 # 
 # Building scripts relying on base library
 # 
+option(BUILD_EXECUTABLES  "Build executable C++-based scripts"  ON)
+if (BUILD_EXECUTABLES)
+  find_package(CLI11 REQUIRED)
+  add_subdirectory(src/conformal_ideal_delaunay/exec)
+endif()
