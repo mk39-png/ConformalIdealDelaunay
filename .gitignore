@@ -51,3 +51,5 @@ Release/
 
 # Environments
 .venv/
+.vs/
+.vscode/
